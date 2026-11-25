@@ -15,6 +15,8 @@ type EditorHeaderRowProps = {
     onDelete: () => void;
     onClearDeletingFailure?: () => void;
     allowDelete: boolean;
+    // წაშლის დადასტურებას ემატება: რა წაიშლება ან შეიცვლება ჩანაწერთან ერთად
+    deleteWarning?: string;
 };
 
 const EditorHeader: FC<EditorHeaderRowProps> = (props) => {
@@ -31,6 +33,7 @@ const EditorHeader: FC<EditorHeaderRowProps> = (props) => {
         onDelete,
         onClearDeletingFailure,
         allowDelete,
+        deleteWarning,
     } = props;
     //console.log("EditorHeader props=", props);
 
@@ -72,7 +75,10 @@ const EditorHeader: FC<EditorHeaderRowProps> = (props) => {
                 <MessageBox
                     show={showDeleteConfirmMessage}
                     title={`იშლება ${EditorName}`}
-                    text={`დარწმუნებული ხართ, რომ გსურთ წაშალოთ ${EditorName} "${EditedObjectName}"`}
+                    text={
+                        `დარწმუნებული ხართ, რომ გსურთ წაშალოთ ${EditorName} "${EditedObjectName}"` +
+                        (deleteWarning ? `. ${deleteWarning}` : "")
+                    }
                     primaryButtonText="დიახ"
                     secondaryButtonText="არა"
                     onConfirmed={() => {
