@@ -44,6 +44,8 @@ const MultiCombEditor: FC<MultiCombEditorProps> = (props) => {
     //console.log("MultiCombEditor props=", props);
 
     const [showHide, setShowHide] = useState(false);
+    // only the switch hides the list; without it the list is always shown
+    const showList = !withShowHideSwitch || showHide;
 
 
 
@@ -63,7 +65,7 @@ const MultiCombEditor: FC<MultiCombEditorProps> = (props) => {
                 <OneStrongLabel controlId="MultiCombEditorLabel" label={label} />
             )}
 
-            {showHide && IntValueList &&
+            {showList && IntValueList &&
                 IntValueList.map((item, index) => {
                     return (
                         <OneComboBoxControl
@@ -85,7 +87,7 @@ const MultiCombEditor: FC<MultiCombEditorProps> = (props) => {
                     );
                 })}
 
-            {showHide && <OnePlusButton onClick={onPlusButtonClick} />}
+            {showList && <OnePlusButton onClick={onPlusButtonClick} />}
         </div>
     );
 };
