@@ -73,8 +73,8 @@ export function useForman<
             if (i === len - 1) {
                 schema[elem] = value;
             } else {
-                if (schema[elem]) schema = schema[elem] as ObjectNode;
-                else schema[elem] = {};
+                if (!schema[elem]) schema[elem] = {};
+                schema = schema[elem] as ObjectNode;
             }
         });
 
