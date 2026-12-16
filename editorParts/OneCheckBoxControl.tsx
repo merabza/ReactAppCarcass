@@ -2,14 +2,14 @@
 
 import type { FC } from "react";
 import { Form, Row, Col } from "react-bootstrap";
-import type { fnChangeField, fnGetError } from "../hooks/useForman";
+import type { fnGetError } from "../hooks/useForman";
 
 type OneCheckBoxControlProps = {
     controlId: string;
     label: string;
     value: boolean;
     getError: fnGetError;
-    onChangeValue: fnChangeField;
+    onChangeValue: (fieldPath: string, value: boolean) => void;
 };
 
 const OneCheckBoxControl: FC<OneCheckBoxControlProps> = (props) => {
@@ -33,7 +33,7 @@ const OneCheckBoxControl: FC<OneCheckBoxControlProps> = (props) => {
                     type="checkbox"
                     checked={value}
                     onChange={handleChange}
-                    className={!!error ? "is-invalid" : undefined}
+                    className={error ? "is-invalid" : undefined}
                 />
                 <Form.Control.Feedback type="invalid">
                     {error}

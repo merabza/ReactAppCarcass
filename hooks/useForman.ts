@@ -1,22 +1,26 @@
 //useForman.ts
 
 import { useReducer, useCallback, useState } from "react";
-import { type InferType, ObjectSchema, ValidationError } from "yup";
+import { type AnyObjectSchema, type InferType, ValidationError } from "yup";
 import { type IDictionary } from "../common/types";
 //import { Console } from "console";
 
 export type fnGetError = (fieldPath: string) => string | null | undefined;
-export type fnChangeField = (fieldPath: string, value: any) => void; //value შეიძლება სხვადასხვა ტიპისა იყოს
+//value შეიძლება სხვადასხვა ტიპისა იყოს; მეთოდის სინტაქსის გამო (bivarianceHack, როგორც React-ის ტიპებში)
+//ამ ტიპის ადგილას კონკრეტული ტიპის value-ს მიმღები ფუნქციაც გადაიცემა
+export type fnChangeField = {
+    bivarianceHack(fieldPath: string, value: unknown): void;
+}["bivarianceHack"];
 export type fngetAllErrors = () => string;
 export type fnClearToDefaults = () => void;
 export type fnSetFormData<TFormData> = (frp: TFormData) => void;
-export type fnSetSchema<TSchema extends ObjectSchema<any, any, any, any>> = (
+export type fnSetSchema<TSchema extends AnyObjectSchema> = (
     yupSchema: TSchema
 ) => void;
 export type fnTouchAllFields = () => void;
 
 export function useForman<
-    TSchema extends ObjectSchema<any, any, any, any>,
+    TSchema extends AnyObjectSchema,
     TFormData extends InferType<TSchema>
 >(
     yupSchema: TSchema | null
@@ -33,7 +37,7 @@ export function useForman<
 ] {
     const [curFormSet, setFormSet] = useState<boolean>(false);
 
-    function getValidationErrMsg(scema: TSchema, path: string, value: any): string {
+    function getValidationErrMsg(scema: TSchema, path: string, value: unknown): string {
         try {
             scema.validateSyncAt(path, value);
             return "";
@@ -44,7 +48,7 @@ export function useForman<
         }
     }
 
-    function getAllValidationErrMsg(scema: TSchema, value: any): string {
+    function getAllValidationErrMsg(scema: TSchema, value: unknown): string {
         try {
             if (scema) scema.validateSync(value);
             return "";
@@ -55,11 +59,13 @@ export function useForman<
         }
     }
 
-    function setValueByPatch(obj: any, path: string, value: any): any {
+    //ობიექტის ასლი, რომელშიც path-ით მითითებულ ველს value მიენიჭება
+    type ObjectNode = Record<string, unknown>;
+    function setValueByPatch(obj: TFormData | null, path: string, value: unknown): TFormData {
         let s = path.replace(/\[(\w+)\]/g, ".$1"); // convert indexes to properties
         s = s.replace(/^\./, ""); // strip a leading dot
-        const schemaCopy = JSON.parse(JSON.stringify(obj)); // a moving reference to internal objects within obj
-        let schema = schemaCopy;
+        const schemaCopy = JSON.parse(JSON.stringify(obj)) as TFormData; // a moving reference to internal objects within obj
+        let schema = schemaCopy as ObjectNode;
         const pList = s.split(".");
         const len = pList.length;
 
@@ -67,7 +73,7 @@ export function useForman<
             if (i === len - 1) {
                 schema[elem] = value;
             } else {
-                if (schema[elem]) schema = schema[elem];
+                if (schema[elem]) schema = schema[elem] as ObjectNode;
                 else schema[elem] = {};
             }
         });
@@ -83,7 +89,7 @@ export function useForman<
 
     type ActionType =
         | { type: "clearToDefault" }
-        | { type: "changeField"; payload: { fieldPath: string; value: any } }
+        | { type: "changeField"; payload: { fieldPath: string; value: unknown } }
         | { type: "setForm"; payload: TFormData }
         | { type: "setSchema"; payload: TSchema }
         | { type: "touchAllFields" };
@@ -125,7 +131,7 @@ export function useForman<
                     frm: { ...action.payload },
                     err: {} as IDictionary,
                 };
-            case "setSchema":
+            case "setSchema": {
                 //return { ...prevState, sch: action.payload, err: {} as IDictionary };
                 const newYupSchema = action.payload;
                 // console.log(
@@ -138,6 +144,7 @@ export function useForman<
                     frm: newYupSchema ? (newYupSchema.getDefault() as TFormData) : null,
                     err: {} as IDictionary,
                 };
+            }
             case "touchAllFields": {
                 if (!prevState.sch || !prevState.frm) return prevState;
                 
@@ -174,7 +181,7 @@ export function useForman<
         initialState
     );
 
-    const changeField: fnChangeField = (fieldPath: string, value: any) => {
+    const changeField: fnChangeField = (fieldPath: string, value: unknown) => {
         dispatchForm({ type: "changeField", payload: { fieldPath, value } });
     };
 

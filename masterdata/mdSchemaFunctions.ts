@@ -10,6 +10,7 @@ import type {
     StringCell,
 } from "../redux/types/gridTypes";
 import * as yup from "yup";
+import type { ObjectShape } from "yup";
 
 //თარიღის უჯრედი, რომელიც მხოლოდ დროს აჩვენებს (ბექენდის DateCell.TimeOnly(); false მნიშვნელობა JSON-ში არ იწერება)
 export function IsTimeOnlyCell(col: DateCell): boolean {
@@ -17,7 +18,7 @@ export function IsTimeOnlyCell(col: DateCell): boolean {
 }
 
 export function countMdSchema(gridRules: GridModel) {
-    const fields = {} as any;
+    const fields: ObjectShape = {};
     gridRules.cells.forEach((col) => {
         let yupResult;
 
@@ -25,7 +26,7 @@ export function countMdSchema(gridRules: GridModel) {
             case "Integer":
             case "RsLookup":
             case "Lookup":
-            case "MdLookup":
+            case "MdLookup": {
                 yupResult = yup.number();
                 const IntegerCol = col as IntegerCell;
                 if (IntegerCol.isIntegerErr)
@@ -48,6 +49,7 @@ export function countMdSchema(gridRules: GridModel) {
                     // console.log("2 yupResult=", yupResult);
                 }
                 break;
+            }
             case "Number": {
                 yupResult = yup.number();
                 const NumberCol = col as NumberCell;
@@ -67,7 +69,7 @@ export function countMdSchema(gridRules: GridModel) {
                     ? yup.string()
                     : yup.date();
                 break;
-            case "String":
+            case "String": {
                 const StringCol = col as StringCell;
                 // console.log("StringCol=", StringCol);
                 yupResult = yup.string();
@@ -99,6 +101,7 @@ export function countMdSchema(gridRules: GridModel) {
                     );
                 }
                 break;
+            }
             default:
                 throw new Error();
         }

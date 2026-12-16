@@ -2,12 +2,13 @@
 
 //masterdataTypes.ts
 import type { NavigateFunction } from "react-router-dom";
+import type { GridRow } from "../../grid/GridViewTypes";
 
 export interface IMasterDataMutationParameters {
     tableName: string;
     idFielName: string;
     id: number;
-    mdItem: any;
+    mdItem: unknown;
     navigate: NavigateFunction;
 }
 
@@ -36,20 +37,20 @@ export interface ISetMultipleLookupTablesData {
 export interface IAdddMasterDataParameters {
     tableName: string;
     idFielName: string;
-    mdItem: any;
+    mdItem: unknown;
     navigate: NavigateFunction;
 }
 
 export interface ITableNameAndMasterDataRecord {
     tableName: string;
-    mdItem: any;
+    mdItem: Record<string, unknown>;
 }
 
 export interface ISetUpdatedMasterDataRecordAction {
     tableName: string;
     idFielName: string;
     id: number;
-    mdItem: any;
+    mdItem: GridRow;
 }
 
 export interface ISetDeleteMasterDataRecordAction {
@@ -77,8 +78,9 @@ export interface ILookupDataRepo {
     [key: string]: ILookup[];
 }
 
+//ცხრილის სახელი და მისი ჩანაწერები; გამომყენებელი მათ თავისი ტიპით კითხულობს (as)
 export interface IMasterDataRepo {
-    [key: string]: any[];
+    [key: string]: unknown[];
 }
 
 export interface ILookup {
@@ -87,7 +89,7 @@ export interface ILookup {
 }
 
 export interface IMdTablesDataCommandResponse {
-    entities: { [key: string]: any[] };
+    entities: { [key: string]: unknown[] };
 }
 
 export interface IMdLookupTablesDataCommandResponse {

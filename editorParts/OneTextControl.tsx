@@ -2,14 +2,14 @@
 
 import type { FC } from "react";
 import { Form, Row, Col } from "react-bootstrap";
-import type { fnChangeField, fnGetError } from "../hooks/useForman";
+import type { fnGetError } from "../hooks/useForman";
 
 type OneTextControlProps = {
     controlId: string;
     label: string;
     value: string | undefined | null;
     getError: fnGetError;
-    onChangeValue: fnChangeField;
+    onChangeValue: (fieldPath: string, value: string) => void;
 };
 
 const OneTextControl: FC<OneTextControlProps> = (props) => {

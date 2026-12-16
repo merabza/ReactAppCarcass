@@ -70,11 +70,9 @@ const LocalLoginPage: FC = () => {
         }
     }, [userValidationChecked, user, pendingLogin, submitted, state]);
 
-    useEffect(() => {
-        //წარუმატებელი ავტორიზაციის შემდეგ ფორმა თავიდან უნდა გაიგზავნოს. დაუსრულებელი ავტორიზაციისას (pendingLogin)
-        //ეს არ უნდა მოხდეს, თორემ ზემოთ არსებული ეფექტი logout-ს გამოიძახებს და დროებით ტოკენს წაშლის
-        if (!loggingIn && !user && !pendingLogin && submitted) setSubmitted(false);
-    }, [loggingIn, user, pendingLogin, submitted]);
+    //წარუმატებელი ავტორიზაციის შემდეგ ფორმა თავიდან უნდა გაიგზავნოს. დაუსრულებელი ავტორიზაციისას (pendingLogin)
+    //ეს არ უნდა მოხდეს, თორემ ზემოთ არსებული ეფექტი logout-ს გამოიძახებს და დროებით ტოკენს წაშლის
+    if (!loggingIn && !user && !pendingLogin && submitted) setSubmitted(false);
 
     type LoginPageData = yup.InferType<typeof loginPageSchema>;
 
@@ -83,17 +81,8 @@ const LocalLoginPage: FC = () => {
         password: yup.string().required("პაროლი შევსებული უნდა იყოს").default(""),
     });
 
-    const [
-        frm,
-        changeField,
-        getError,
-        haveErrors,
-        _clearToDefaults,
-        _setFormData,
-        _setSchema,
-        _curFormSet,
-        touchAllFields,
-    ] = useForman<typeof loginPageSchema, LoginPageData>(loginPageSchema);
+    const [frm, changeField, getError, haveErrors, , setFormData, , , touchAllFields] =
+        useForman<typeof loginPageSchema, LoginPageData>(loginPageSchema);
 
     async function handleSubmit(e: React.SyntheticEvent) {
         e.preventDefault();
@@ -107,7 +96,8 @@ const LocalLoginPage: FC = () => {
         if (!frm) return;
 
         const { username, password } = frm;
-        frm.password = "";
+        //პაროლის ველი გავასუფთავოთ
+        setFormData({ ...frm, password: "" });
         if (username && password) {
             loginUser({ username, password });
         }

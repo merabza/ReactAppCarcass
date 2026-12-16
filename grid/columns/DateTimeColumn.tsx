@@ -6,7 +6,7 @@ import type { FC } from "react";
 type DateTimeColumnProps = {
     showDate: boolean;
     showTime: boolean;
-    value?: any;
+    value?: string | null;
 };
 
 const DateTimeColumn: FC<DateTimeColumnProps> = (props) => {

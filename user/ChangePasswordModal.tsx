@@ -1,6 +1,6 @@
 //ChangePasswordModal.tsx
 
-import { type FC, useEffect, useState } from "react";
+import { type FC, useState } from "react";
 import { Modal, Button, Form, Spinner, Alert } from "react-bootstrap";
 import * as yup from "yup";
 
@@ -31,13 +31,6 @@ const ChangePasswordModal: FC<ChangePasswordModalProps> = (props) => {
     //     }
     // }, [passwordChanged, onHide, dispatch]);
 
-    useEffect(() => {
-        if (show) {
-            setErrorMessage("");
-            clearToDefaults();
-            // dispatch(setPasswordChanged(false));
-        }
-    }, [show]);
 
     type ChangePasswordData = yup.InferType<typeof changePasswordSchema>;
 
@@ -58,9 +51,18 @@ const ChangePasswordModal: FC<ChangePasswordModalProps> = (props) => {
         getError,
         haveErrors,
         clearToDefaults,
-        // eslint-disable-next-line
         //setFormData,
     ] = useForman<typeof changePasswordSchema, ChangePasswordData>(changePasswordSchema);
+
+    //ფანჯარა გაიხსნა: შეცდომა და ფორმა თავიდან
+    const [prevShow, setPrevShow] = useState(show);
+    if (show !== prevShow) {
+        setPrevShow(show);
+        if (show) {
+            setErrorMessage("");
+            clearToDefaults();
+        }
+    }
 
     const [changePassword, { isLoading: changingPassword }] = useChangePasswordMutation();
 
@@ -106,7 +108,7 @@ const ChangePasswordModal: FC<ChangePasswordModalProps> = (props) => {
                     type={type}
                     value={value}
                     onChange={handleChange}
-                    className={!!error ? "is-invalid" : undefined}
+                    className={error ? "is-invalid" : undefined}
                 />
                 <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
             </Form.Group>

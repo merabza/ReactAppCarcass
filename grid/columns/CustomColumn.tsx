@@ -5,14 +5,14 @@ import type { FC } from "react";
 
 type CustomColumnProps = {
     value?: string;
-    record?: any;
+    record?: object;
     index?: number;
     offset?: number;
     showRows?: number;
     children?: React.ReactNode | string;
     onGetCell?: (
         value?: string,
-        record?: any,
+        record?: object,
         index?: number,
         offset?: number,
         showRows?: number

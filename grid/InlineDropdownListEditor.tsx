@@ -1,18 +1,18 @@
 //InlineDropdownListEditor.tsx
 
-import React, { useState, useEffect, type FC } from "react";
+import React, { useState, type FC } from "react";
 import { Form } from "react-bootstrap";
 
 export interface IDropdownOption {
-    value: any;
+    value: string | number | boolean;
     label: string;
     disabled?: boolean;
 }
 
 type InlineDropdownListEditorProps = {
-    value: any;
+    value: string | number | boolean | null | undefined;
     options: IDropdownOption[];
-    onSave: (value: any) => void;
+    onSave: (value: string | number | boolean | null) => void;
     onCancel: () => void;
     allowEmpty?: boolean;
     emptyLabel?: string;
@@ -30,9 +30,12 @@ const InlineDropdownListEditor: FC<InlineDropdownListEditorProps> = ({
         value !== null && value !== undefined ? value.toString() : ""
     );
 
-    useEffect(() => {
+    //გარედან მოწოდებული მნიშვნელობა შეიცვალა: სარედაქტირებელი მნიშვნელობა მას მივუსადაგოთ
+    const [prevValue, setPrevValue] = useState(value);
+    if (value !== prevValue) {
+        setPrevValue(value);
         setEditValue(value !== null && value !== undefined ? value.toString() : "");
-    }, [value]);
+    }
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "Enter") {

@@ -1,7 +1,7 @@
 //mdFunctions.ts
 
 import { NzInt } from "../common/myFunctions";
-import type { IGridColumn, IRowsData } from "../grid/GridViewTypes";
+import type { GridRow, IGridColumn, IRowsData } from "../grid/GridViewTypes";
 import { GetDisplayValue } from "../modules/GetDisplayValue";
 import type { IMasterDataState } from "../redux/slices/masterdataSlice";
 import type { DataTypeFfModel } from "../redux/types/dataTypesTypes";
@@ -37,7 +37,7 @@ export function ConvertGridModelToGridColumns(
                 dataMember in masterData.mdataRepo &&
                 masterData.mdataRepo[dataMember]
             ) {
-                lookupData = masterData.mdataRepo[dataMember];
+                lookupData = masterData.mdataRepo[dataMember] as ILookup[];
             }
         }
 
@@ -79,18 +79,18 @@ export function ConvertGridModelToGridColumns(
 }
 
 export function CountDisplayValues(
-    table: any[] | null | undefined,
+    table: object[] | null | undefined,
     gridRules: GridModel | null | undefined,
     masterData: IMasterDataState
-): any[] {
+): GridRow[] {
     return (
         table?.map((row) => {
-            let newrow = {} as any;
+            const newrow: GridRow = {};
             gridRules?.cells.forEach((col) => {
                 newrow[col.fieldName] = GetDisplayValue(masterData, row, col);
             });
             return newrow;
-        }) ?? ([] as any[])
+        }) ?? ([] as GridRow[])
     );
 }
 

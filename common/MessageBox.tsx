@@ -1,6 +1,6 @@
 //MessageBox.tsx
 
-import { type FC, useEffect, useState } from "react";
+import { type FC, useState } from "react";
 import { Modal, Button } from "react-bootstrap";
 
 type MessageBoxProps = {
@@ -24,11 +24,14 @@ const MessageBox: FC<MessageBoxProps> = (props) => {
         onConfirmed,
     } = props;
 
-    const [showMsg, setShowMsg] = useState(false);
+    const [showMsg, setShowMsg] = useState(show);
 
-    useEffect(() => {
+    //გარედან მოწოდებული show შეიცვალა: ფანჯარა მის მიხედვით გამოჩნდეს ან დაიმალოს
+    const [prevShow, setPrevShow] = useState(show);
+    if (show !== prevShow) {
+        setPrevShow(show);
         setShowMsg(show);
-    }, [show]);
+    }
 
     function handleClose() {
         setShowMsg(false);

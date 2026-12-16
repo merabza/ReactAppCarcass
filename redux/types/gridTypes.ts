@@ -114,49 +114,49 @@ export function DeserializeGridModel(
         // console.log("DeserializeGridModel 5 cell.typeName=", cell.typeName);
         switch (cell.typeName) {
             case "Boolean": {
-                var boolCell = JSON.parse(cJson) as BooleanCell;
+                const boolCell = JSON.parse(cJson) as BooleanCell;
                 gridResult.cells.push(boolCell);
                 break;
             }
             case "Date": {
-                var dateCell = JSON.parse(cJson) as DateCell;
+                const dateCell = JSON.parse(cJson) as DateCell;
                 gridResult.cells.push(dateCell);
                 break;
             }
             case "Integer": {
                 // console.log("DeserializeGridModel 6 TypeName is Integer");
-                var intCell = JSON.parse(cJson) as IntegerCell;
+                const intCell = JSON.parse(cJson) as IntegerCell;
                 // console.log("DeserializeGridModel 7 intCell=", intCell);
                 gridResult.cells.push(intCell);
                 break;
             }
             case "MdLookup": {
-                var mdLookupCell = JSON.parse(cJson) as MdLookupCell;
+                const mdLookupCell = JSON.parse(cJson) as MdLookupCell;
                 gridResult.cells.push(mdLookupCell);
                 break;
             }
             case "Lookup": {
-                var lookupCell = JSON.parse(cJson) as LookupCell;
+                const lookupCell = JSON.parse(cJson) as LookupCell;
                 gridResult.cells.push(lookupCell);
                 break;
             }
             case "RsLookup": {
-                var rsLookupCell = JSON.parse(cJson) as RsLookupCell;
+                const rsLookupCell = JSON.parse(cJson) as RsLookupCell;
                 gridResult.cells.push(rsLookupCell);
                 break;
             }
             case "Mixed": {
-                var mixedCell = JSON.parse(cJson) as MixedCell;
+                const mixedCell = JSON.parse(cJson) as MixedCell;
                 gridResult.cells.push(mixedCell);
                 break;
             }
             case "Number": {
-                var numberCell = JSON.parse(cJson) as NumberCell;
+                const numberCell = JSON.parse(cJson) as NumberCell;
                 gridResult.cells.push(numberCell);
                 break;
             }
             case "String": {
-                var stringCell = JSON.parse(cJson) as StringCell;
+                const stringCell = JSON.parse(cJson) as StringCell;
                 gridResult.cells.push(stringCell);
                 break;
             }

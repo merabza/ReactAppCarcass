@@ -4,7 +4,7 @@ import type { FC } from "react";
 
 type RowSourceLookupColumnProps = {
     rowSource: string;
-    value?: any;
+    value?: number | string | null;
 };
 
 const RowSourceLookupColumn: FC<RowSourceLookupColumnProps> = (props) => {
@@ -13,8 +13,8 @@ const RowSourceLookupColumn: FC<RowSourceLookupColumnProps> = (props) => {
     // console.log("RowSourceLookupColumn props=", props);
     // console.log("RowSourceLookupColumn value=", value);
 
-    var rsarr = rowSource.split(";");
-    var ind = rsarr.indexOf(value.toString()) + 1;
+    const rsarr = rowSource.split(";");
+    const ind = rsarr.indexOf(String(value)) + 1;
     if (ind > 0 && ind < rsarr.length && !!rsarr[ind]) return rsarr[ind];
     return value;
 };

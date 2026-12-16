@@ -6,7 +6,7 @@ type YesNoColumnProps = {
     value?: boolean;
 };
 
-const YesNoColumn: FC<YesNoColumnProps> = (props): any => {
+const YesNoColumn: FC<YesNoColumnProps> = (props) => {
     const { value } = props;
 
     // console.log("YesNoColumn props=", props);
@@ -14,7 +14,7 @@ const YesNoColumn: FC<YesNoColumnProps> = (props): any => {
 
     if (value === true) return "დიახ";
     if (value === false) return "არა";
-    return value;
+    return null;
 };
 
 export default YesNoColumn;

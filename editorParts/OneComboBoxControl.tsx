@@ -4,13 +4,13 @@ import { Form, Row, Col, Button } from "react-bootstrap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import BsComboBox from "../masterdata/BsComboBox";
 import type { FC } from "react";
-import type { fnChangeField, fnGetError } from "../hooks/useForman";
+import type { fnGetError } from "../hooks/useForman";
 
 type OneComboBoxControlProps = {
     controlId: string;
     label?: string;
     value?: number | undefined | null;
-    dataMember?: Array<any>;
+    dataMember?: unknown[];
     valueMember: string;
     displayMember: string;
     secondDisplayMember?: string;
@@ -19,7 +19,7 @@ type OneComboBoxControlProps = {
     sortByDisplayMember?: boolean;
     onTrashButtonClick?: () => void;
     getError?: fnGetError | undefined;
-    onChangeValue: fnChangeField;
+    onChangeValue: (fieldPath: string, value: number) => void;
 };
 
 const OneComboBoxControl: FC<OneComboBoxControlProps> = (props) => {

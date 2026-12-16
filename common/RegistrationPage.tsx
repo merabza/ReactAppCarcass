@@ -79,17 +79,8 @@ const LocalRegistrationPage: FC = () => {
             .default(""),
     });
 
-    const [
-        frm,
-        changeField,
-        getError,
-        haveErrors,
-        _clearToDefaults,
-        _setFormData,
-        _setSchema,
-        _curFormSet,
-        touchAllFields,
-    ] = useForman<typeof registrationPageSchema, RegistrationPageData>(registrationPageSchema);
+    const [frm, changeField, getError, haveErrors, , , , , touchAllFields] =
+        useForman<typeof registrationPageSchema, RegistrationPageData>(registrationPageSchema);
 
     const appName = useAppSelector((state) => state.appParametersState.appName);
 

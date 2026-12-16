@@ -8,17 +8,21 @@ export function NzInt(value: string | null | undefined, defValue = 0) {
     try {
         if (value !== null && value !== undefined && value !== "")
             return parseInt(value);
-    } catch (err) {}
+    } catch {
+        //შეცდომის შემთხვევაში ნაგულისხმევი მნიშვნელობა დაბრუნდება
+    }
     return defValue;
 }
 
-//todo convert function filterByHeader to typescript
-export function filterByHeader(record: any, headerFilter: any) {
-    for (let propertyName in headerFilter) {
-        const hf = headerFilter[propertyName];
+//ჩანაწერი აკმაყოფილებს თუ არა სათაურის ფილტრს (ფილტრის ველი -1 ნიშნავს "ყველა")
+export function filterByHeader(record: object, headerFilter: object | null) {
+    const rec = record as Record<string, unknown>;
+    const filter = headerFilter as Record<string, unknown>;
+    for (const propertyName in filter) {
+        const hf = filter[propertyName];
         if (!hf && hf !== 0) return true;
         if (hf !== -1) {
-            if (propertyName in record && record[propertyName] !== hf)
+            if (propertyName in rec && rec[propertyName] !== hf)
                 return false;
         }
     }

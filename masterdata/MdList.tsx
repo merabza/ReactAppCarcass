@@ -1,6 +1,6 @@
 //MdList.tsx
 
-import { type FC, useCallback, useEffect, useState } from "react";
+import { type FC, useCallback } from "react";
 import MdGridView from "./MdGridView";
 import { useLocation, useParams } from "react-router-dom";
 import { NzInt } from "../common/myFunctions";
@@ -11,9 +11,6 @@ import Loading from "../common/Loading";
 import AlertMessages from "../common/AlertMessages";
 
 const MdList: FC = () => {
-    const [curTableName, setCurTableName] = useState<string | undefined>(
-        undefined
-    );
 
     const { tableName, recName } = useParams<string>();
     //console.log("MdList {tableName, recName}=", { tableName, recName });
@@ -35,22 +32,9 @@ const MdList: FC = () => {
         );
     }, [flatMenu, tableName, menLinkKey]);
 
-    useEffect(() => {
-        // console.log("MdList useEffect started");
-        const menuItem = isValidPage();
-        // console.log("MdList useEffect menuItem=", menuItem);
-        if (!menuItem) return;
-
-        // console.log("MdList useEffect tableName=", tableName);
-        if (tableName === undefined) return;
-
-        // console.log("MdList useEffect curTableName=", curTableName);
-        if (curTableName !== tableName) {
-            // console.log("MdList useEffect setCurTableName tableName=", tableName);
-            setCurTableName(tableName);
-            return;
-        }
-    }, [isMenuLoading, flatMenu, tableName, curTableName]);
+    //მისამართის ცხრილის სახელი მოქმედებს მხოლოდ მაშინ, როცა ეს გვერდი მენიუში არის
+    const curTableName =
+        isValidPage() && tableName !== undefined ? tableName : undefined;
 
     // const [curscrollTo, backLigth] = useScroller<number>(recId);
 

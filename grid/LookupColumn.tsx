@@ -5,7 +5,7 @@ import type { ILookup } from "../redux/types/masterdataTypes";
 
 type lookupColumnProps = {
     lookupTable: ILookup[];
-    value?: any;
+    value?: number | string | null;
 };
 
 const LookupColumn: FC<lookupColumnProps> = (props) => {
@@ -14,7 +14,7 @@ const LookupColumn: FC<lookupColumnProps> = (props) => {
     // console.log("LookupColumn props=", props);
     // console.log("LookupColumn value=", value);
 
-    if (!!lookupTable) {
+    if (lookupTable) {
         const fval = lookupTable.find((mdItm) => mdItm.id === value);
         if (!!fval && !!fval.name) return fval.name;
     }

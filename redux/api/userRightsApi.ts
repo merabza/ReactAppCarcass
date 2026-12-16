@@ -84,7 +84,7 @@ export const userRightsApi = createApi({
                     //   "userRightsApi isCurrentUserValid onQueryStarted finish setIsCurrentUserValid=true setCheckingUser=false"
                     // );
                     dispatch(setIsCurrentUserValid(true));
-                } catch (error) {
+                } catch {
                     // console.log(
                     //   "userRightsApi isCurrentUserValid onQueryStarted catched error setIsCurrentUserValid=false setCheckingUser=false error=",
                     //   error

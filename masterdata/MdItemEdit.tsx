@@ -1,8 +1,8 @@
 //MdItemEdit.tsx
 
-import React, { useState, useEffect, useRef, type FC } from "react";
+import React, { useEffect, useMemo, useRef, type FC } from "react";
 import { Form, Row, Col } from "react-bootstrap";
-import * as yup from "yup";
+import type { AnyObjectSchema } from "yup";
 
 import WaitPage from "../common/WaitPage";
 import EditorHeader from "../editorParts/EditorHeader";
@@ -44,25 +44,6 @@ import type { IGetOneMdRecordParameters } from "../redux/types/masterdataTypes";
 import { CreateArrayFromRowSource } from "./mdFunctions";
 
 const MdItemEdit: FC = () => {
-    //1. იდენტიფიკატორი
-    const [curMdIdVal, setCurMdIdVal] = useState<number | undefined>();
-
-    //1.1. ცხრილის სახელი
-    const [curTableName, setCurTableName] = useState<string | undefined>(
-        undefined
-    );
-    // //1.2. მონაცემთა ტიპის შესახებ ინფორმაცია
-    const [curDataType, setCurDataType] = useState<DataTypeFfModel | null>(
-        null
-    );
-    // //1.3. ველების შესახები ინფორმაცია
-    const [curGridRules, setCurGridRules] = useState<
-        GridModel | undefined | null
-    >(null);
-    //1.4. ველების სქემა
-    const [curYupSchema, setCurYupSchema] = useState<yup.AnySchema | null>(
-        null
-    );
     //1.5. ეფექტი ბევრჯერ ეშვება, ამიტომ ფორმის მომზადება (სქემა, ახალი ან ჩატვირთული ჩანაწერი) მხოლოდ ცვლილებისას
     //ხდება, თორემ მომხმარებლის შეყვანილი მნიშვნელობები იკარგება: რომელი ჩანაწერისთვის (ცხრილი/იდენტიფიკატორი)
     //მომზადდა ფორმა, რომელი grid-ის წესებით აიწყო სქემა და რომელი ჩატვირთული ჩანაწერი ჩაჯდა ფორმაში
@@ -91,6 +72,22 @@ const MdItemEdit: FC = () => {
     const { tableName } = useParams<string>();
     const { mdIdValue: fromParamsMdId } = useParams<string>();
 
+    //1. იდენტიფიკატორი და 1.1. ცხრილის სახელი მისამართიდან
+    const curMdIdVal = fromParamsMdId ? parseInt(fromParamsMdId) : 0;
+    const curTableName = tableName;
+    //1.2. მონაცემთა ტიპის შესახებ ინფორმაცია და 1.3. ველების შესახები ინფორმაცია
+    const curDataType: DataTypeFfModel | null = tableName
+        ? dataTypesState.dataTypesByTableNames[tableName] ?? null
+        : null;
+    const curGridRules: GridModel | undefined | null = tableName
+        ? dataTypesState.gridRules[tableName]
+        : null;
+    //1.4. ველების სქემა
+    const curYupSchema = useMemo<AnyObjectSchema | null>(
+        () => (curGridRules ? countMdSchema(curGridRules) : null),
+        [curGridRules]
+    );
+
     //isFetching და არა isLoading: სხვა ჩანაწერზე გადასვლისას ახალი ჩანაწერის ჩატვირთვაც უნდა დაელოდოს
     const [getOneMdRecord, { isFetching: loadingMdRecord }] =
         useLazyGetOneMdRecordQuery();
@@ -111,7 +108,7 @@ const MdItemEdit: FC = () => {
         setFormData,
         setSchema,
         FormSet,
-    ] = useForman<any, any>(curYupSchema);
+    ] = useForman<AnyObjectSchema, Record<string, unknown>>(curYupSchema);
 
     // console.log("MdItemEdit Before UseEffect {}=", {
     //   masterData,
@@ -128,11 +125,6 @@ const MdItemEdit: FC = () => {
     useEffect(() => {
         if (tableName === undefined) return;
 
-        if (curTableName !== tableName) {
-            setCurTableName(tableName);
-            dispatch(clearAllAlerts());
-        }
-
         const dataType = dataTypesState.dataTypesByTableNames[tableName];
         const gridRules = dataTypesState.gridRules[tableName];
         if (
@@ -145,20 +137,14 @@ const MdItemEdit: FC = () => {
 
         if (mdWorkingOnLoadingListData) return;
 
-        setCurDataType(dataType);
-        setCurGridRules(gridRules);
-
         //სქემის დაყენება ფორმას default-ებზე აბრუნებს, ამიტომ მხოლოდ ახალ grid-ის წესებზე ხდება
-        if (gridRules && schemaGridRules.current !== gridRules) {
+        if (gridRules && curYupSchema && schemaGridRules.current !== gridRules) {
             schemaGridRules.current = gridRules;
             recordInForm.current = null;
-            const YupSchema = countMdSchema(gridRules);
-            //console.log("MdItemEdit useEffect setCurYupSchema YupSchema=", YupSchema);
-            setCurYupSchema(YupSchema);
-            setSchema(YupSchema);
+            setSchema(curYupSchema);
         }
 
-        const mdIdValue = fromParamsMdId ? parseInt(fromParamsMdId) : 0;
+        const mdIdValue = curMdIdVal;
 
         //სხვა ჩანაწერზე გადასვლისას (იმავე ან სხვა ცხრილის) ფორმა თავიდან მზადდება
         const recordKey = `${tableName}/${mdIdValue}`;
@@ -168,8 +154,6 @@ const MdItemEdit: FC = () => {
 
             //გავასუფთავოთ შეცდომები, სანამ ახლების დაგროვებას დავიწყებთ
             dispatch(clearAllAlerts());
-
-            setCurMdIdVal(mdIdValue);
 
             if (mdIdValue) {
                 //თუ იდენტიფიკატორი კარგია, ჩავტვირთოთ ბაზიდან ინფორმაცია
@@ -212,7 +196,7 @@ const MdItemEdit: FC = () => {
         loadingMdRecord,
         mdWorkingOnLoadingListData,
         curMdIdVal,
-        curTableName,
+        curYupSchema,
         dataTypesState,
         tableName,
         fromParamsMdId,
@@ -295,11 +279,11 @@ const MdItemEdit: FC = () => {
 
     const edObjKey: string =
         frm && curDataType.keyFieldName && frm[curDataType.keyFieldName]
-            ? frm[curDataType.keyFieldName]
+            ? String(frm[curDataType.keyFieldName])
             : "";
     const edObjName: string =
         frm && curDataType.nameFieldName && frm[curDataType.nameFieldName]
-            ? frm[curDataType.nameFieldName]
+            ? String(frm[curDataType.nameFieldName])
             : "";
     //წაშლის კითხვაში ჩანაწერი გასაღებითა და სახელით ჩანს; ცარიელი ნაწილი და მისი გამყოფი არ იწერება
     const editedObjectName = [edObjKey, edObjName]
@@ -346,7 +330,7 @@ const MdItemEdit: FC = () => {
                                 : "";
                             // console.log("MdItemEdit fieldName=", fieldName);
                             switch (field.typeName) {
-                                case "RsLookup":
+                                case "RsLookup": {
                                     const rsLookupField = field as RsLookupCell;
                                     const lookupData = CreateArrayFromRowSource(
                                         rsLookupField.rowSource
@@ -364,7 +348,7 @@ const MdItemEdit: FC = () => {
                                             key={fieldName}
                                             controlId={fieldName}
                                             label={caption}
-                                            value={frm[fieldName]}
+                                            value={frm[fieldName] as number | null | undefined}
                                             dataMember={lookupData}
                                             valueMember="id"
                                             displayMember="name"
@@ -379,7 +363,8 @@ const MdItemEdit: FC = () => {
                                     //თუ აქ მოვიდა კოდი, ნიშნავს, რომ კი არის მითითებული კომბო ბოქსი, მაგრამ პარამეტრები არ აქვს საკმარისი,
                                     //ამიტომ გამოვა ტექსტ ბოქსი
                                     break;
-                                case "MdLookup":
+                                }
+                                case "MdLookup": {
                                     const mdLookupField = field as MdLookupCell;
                                     if (mdLookupField.dtTable)
                                         return (
@@ -387,7 +372,7 @@ const MdItemEdit: FC = () => {
                                                 key={fieldName}
                                                 controlId={fieldName}
                                                 label={caption}
-                                                value={frm[fieldName]}
+                                                value={frm[fieldName] as number | null | undefined}
                                                 dataMember={
                                                     masterData.mdLookupRepo[
                                                         mdLookupField.dtTable
@@ -404,7 +389,8 @@ const MdItemEdit: FC = () => {
                                             />
                                         );
                                     break;
-                                case "Lookup":
+                                }
+                                case "Lookup": {
                                     const lookupField = field as LookupCell;
                                     if (
                                         lookupField.dataMember &&
@@ -416,7 +402,7 @@ const MdItemEdit: FC = () => {
                                                 key={fieldName}
                                                 controlId={fieldName}
                                                 label={caption}
-                                                value={frm[fieldName]}
+                                                value={frm[fieldName] as number | null | undefined}
                                                 dataMember={
                                                     masterData.mdataRepo[
                                                         lookupField.dataMember
@@ -439,38 +425,40 @@ const MdItemEdit: FC = () => {
                                     //თუ აქ მოვიდა კოდი, ნიშნავს, რომ კი არის მითითებული კომბო ბოქსი, მაგრამ პარამეტრები არ აქვს საკმარისი,
                                     //ამიტომ გამოვა ტექსტ ბოქსი
                                     break;
+                                }
                                 case "Boolean":
                                     return (
                                         <OneCheckBoxControl
                                             key={fieldName}
                                             controlId={fieldName}
                                             label={caption}
-                                            value={frm[fieldName]}
+                                            value={frm[fieldName] as boolean}
                                             getError={getError}
                                             onChangeValue={changeField}
                                         />
                                     );
-                                case "Date":
+                                case "Date": {
                                     const dateField = field as DateCell;
                                     return (
                                         <OneDateBoxControl
                                             key={fieldName}
                                             controlId={fieldName}
                                             label={caption}
-                                            value={frm[fieldName]}
+                                            value={frm[fieldName] as Date}
                                             showDate={!!dateField.showDate}
                                             showTime={!!dateField.showTime}
                                             getError={getError}
                                             onChangeValue={changeField}
                                         />
                                     );
+                                }
                                 case "Integer":
                                     return (
                                         <OneNumberControl
                                             key={fieldName}
                                             controlId={fieldName}
                                             label={caption}
-                                            value={frm[fieldName]}
+                                            value={frm[fieldName] as number}
                                             getError={getError}
                                             onChangeValue={changeField}
                                         />
@@ -482,7 +470,7 @@ const MdItemEdit: FC = () => {
                                             key={fieldName}
                                             controlId={fieldName}
                                             label={caption}
-                                            value={frm[fieldName]}
+                                            value={frm[fieldName] as number}
                                             getError={getError}
                                             onChangeValue={changeField}
                                             stepv={0.01}
@@ -497,7 +485,7 @@ const MdItemEdit: FC = () => {
                                     key={fieldName}
                                     controlId={fieldName}
                                     label={caption}
-                                    value={frm[fieldName]}
+                                    value={frm[fieldName] as string | null | undefined}
                                     getError={getError}
                                     onChangeValue={changeField}
                                 />

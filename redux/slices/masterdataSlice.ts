@@ -22,7 +22,7 @@ export interface IMasterDataState {
     mdLookupRepo: ILookupDataRepo;
     mdataRepo: IMasterDataRepo;
     mdWorkingOnLoadingListData: boolean;
-    mdRecordForEdit: { [key: string]: any };
+    mdRecordForEdit: Record<string, Record<string, unknown>>; //ცხრილის სახელი და მისი რედაქტირებადი ჩანაწერი
     mdWorkingOnLoadingTables: { [key: string]: boolean };
     mdWorkingOnLoadingLookupTables: { [key: string]: boolean };
     mdWorkingOnClearingTables: boolean;
@@ -41,7 +41,7 @@ const initialState: IMasterDataState = {
     mdLookupRepo: {} as ILookupDataRepo,
     mdataRepo: {} as IMasterDataRepo,
     mdWorkingOnLoadingListData: false,
-    mdRecordForEdit: {} as { [key: string]: any },
+    mdRecordForEdit: {} as Record<string, Record<string, unknown>>,
     mdWorkingOnLoadingTables: {} as { [key: string]: boolean },
     mdWorkingOnLoadingLookupTables: {} as { [key: string]: boolean },
     mdWorkingOnClearingTables: false,

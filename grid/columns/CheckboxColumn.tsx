@@ -7,7 +7,7 @@ type CheckboxColumnProps = {
     idFieldName: string;
     changing?: boolean;
     value?: boolean;
-    record?: any;
+    record?: object;
     onChangeValue: (id: number, checked: boolean) => void;
 };
 
@@ -17,7 +17,8 @@ const CheckboxColumn: FC<CheckboxColumnProps> = (props) => {
 
     function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
         const { checked } = e.target;
-        onChangeValue(record[idFieldName], checked);
+        if (!record) return;
+        onChangeValue((record as Record<string, unknown>)[idFieldName] as number, checked);
     }
 
     if (changing)

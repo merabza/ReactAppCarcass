@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import type { FC } from "react";
 import { Link } from "react-router-dom";
-import type { IGridColumn, IGridScrollTo } from "./GridViewTypes";
+import type {
+    GridRow,
+    IGridColumn,
+    IGridScrollTo,
+} from "./GridViewTypes";
 import React from "react";
 import InlineDropdownListEditor from "./InlineDropdownListEditor";
 import InlineTextEditor from "./InlineTextEditor";
@@ -13,7 +17,7 @@ import InlineDateEditor from "./InlineDateEditor";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 type GridTableBodyProps = {
-    rows: any[];
+    rows: object[];
     columns: IGridColumn[];
     offset: number;
     rowsCountPerPage: number;
@@ -26,11 +30,12 @@ type GridTableBodyProps = {
     allowUpdate?: boolean;
     allowDelete?: boolean;
     backLigth?: (node: HTMLElement | HTMLLIElement | null) => void;
-    onInlineEditStart?: (row: any) => void;
-    onInlineEditCancel?: (row: any) => void;
-    onRowClick?: (row: any, index: number) => void;
-    onRowActivated?: (row: any) => void;
-    onInlineEdit?: (row: any, fieldName: string, newValue: any) => Promise<boolean>;
+    //მეთოდის სინტაქსი: GridView აქ თავისი სტრიქონის ტიპის მიმღებ ფუნქციებს გადასცემს
+    onInlineEditStart?(row: object): void;
+    onInlineEditCancel?(row: object): void;
+    onRowClick?(row: object, index: number): void;
+    onRowActivated?(row: object): void;
+    onInlineEdit?(row: object, fieldName: string, newValue: unknown): Promise<boolean>;
 };
 
 const GridTableBody: FC<GridTableBodyProps> = (props) => {
@@ -55,7 +60,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
         onInlineEdit,
     } = props;
 
-    const [editingRow, setEditingRow] = useState<any | null>(null); //რედაქტირების რეჟიმში მყოფი სტრიქონი
+    const [editingRow, setEditingRow] = useState<GridRow | null>(null); //რედაქტირების რეჟიმში მყოფი სტრიქონი
     const [editingCell, setEditingCell] = useState<string | null>(null); //რედაქტირების რეჟიმში მყოფი უჯრა
 
     // Handle global escape key to cancel editing
@@ -79,7 +84,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
     }
 
     // Inline editing functions
-    function startCellEdit(row: any, fieldName: string) {
+    function startCellEdit(row: GridRow, fieldName: string) {
         if (!allowInlineEdit || readOnly) return;
 
         const keyCol = columns.find((f) => f.isKey);
@@ -90,7 +95,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
         onInlineEditStart?.(row);
     }
 
-    function isEditing(row: any, fieldName: string): boolean {
+    function isEditing(row: GridRow, fieldName: string): boolean {
         if (!editingRow || !editingCell) return false;
 
         const keyCol = columns.find((f) => f.isKey);
@@ -99,15 +104,15 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
         return editingRow[keyCol.fieldName] === row[keyCol.fieldName] && editingCell === fieldName;
     }
 
-    function renderInlineEditor(col: IGridColumn, value: any) {
-        const handleSave = (newValue: any) => saveCellEdit(newValue);
+    function renderInlineEditor(col: IGridColumn, value: unknown) {
+        const handleSave = (newValue: unknown) => saveCellEdit(newValue);
         const handleCancel = () => cancelCellEdit();
 
         // If column has dropdown options, use dropdown editor regardless of type
         if (col.dropdownOptions && col.dropdownOptions.length > 0) {
             return (
                 <InlineDropdownListEditor
-                    value={value}
+                    value={value as string | number | boolean | null | undefined}
                     options={col.dropdownOptions}
                     onSave={handleSave}
                     onCancel={handleCancel}
@@ -121,7 +126,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
             case "String":
                 return (
                     <InlineTextEditor
-                        value={value}
+                        value={value as string | null | undefined}
                         onSave={handleSave}
                         onCancel={handleCancel}
                         placeholder={col.caption}
@@ -132,12 +137,12 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
             case "Double":
             case "Float":
                 return (
-                    <InlineNumberEditor value={value} onSave={handleSave} onCancel={handleCancel} />
+                    <InlineNumberEditor value={value as number | null | undefined} onSave={handleSave} onCancel={handleCancel} />
                 );
             case "Boolean":
                 return (
                     <InlineBooleanEditor
-                        value={value}
+                        value={value as boolean | null | undefined}
                         onSave={handleSave}
                         onCancel={handleCancel}
                     />
@@ -145,7 +150,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
             case "DateTime":
             case "Date":
                 return (
-                    <InlineDateEditor value={value} onSave={handleSave} onCancel={handleCancel} />
+                    <InlineDateEditor value={value as string | Date | null | undefined} onSave={handleSave} onCancel={handleCancel} />
                 );
             default:
                 return (
@@ -159,7 +164,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
         }
     }
 
-    async function saveCellEdit(newValue: any) {
+    async function saveCellEdit(newValue: unknown) {
         if (!editingRow || !editingCell || !onInlineEdit) {
             cancelCellEdit();
             return;
@@ -181,7 +186,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
 
     return (
         <tbody>
-            {rows.map((row, i) => {
+            {(rows as GridRow[]).map((row, i) => {
                 // console.log("GridView row=", row);
                 // console.log("GridView keyCol=", keyCol);
                 // console.log(
@@ -194,7 +199,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
                 // console.log("GridView bl=", bl);
                 return (
                     <tr
-                        key={row[keyCol.fieldName]}
+                        key={row[keyCol.fieldName] as React.Key}
                         ref={bl ? backLigth : null}
                         tabIndex={0}
                         onClick={() => {
@@ -265,7 +270,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
                                             renderInlineEditor(col, value)
                                         ) : col.control && React.isValidElement(col.control) ? (
                                             React.cloneElement(
-                                                col.control as React.ReactElement<any>,
+                                                col.control as React.ReactElement<Record<string, unknown>>,
                                                 {
                                                     value,
                                                     index,
@@ -289,7 +294,7 @@ const GridTableBody: FC<GridTableBodyProps> = (props) => {
                                                     padding: canEditThisColumn ? "2px 4px" : "0",
                                                 }}
                                             >
-                                                {displayValue}
+                                                {displayValue as React.ReactNode}
                                             </span>
                                         )}
                                     </td>

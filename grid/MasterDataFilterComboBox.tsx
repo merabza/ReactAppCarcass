@@ -61,7 +61,7 @@ const MasterDataFilterComboBox: FC<MasterDataFilterComboBoxProps> = (props) => {
             ? (JSON.parse(newValue) as IFilterOptionValue)
             : null;
 
-        let returnValue: any = undefined;
+        let returnValue: number | null | undefined = undefined;
         if (newOptionValue) {
             if (newOptionValue.type === 1) returnValue = null;
             if (newOptionValue.type > 1) returnValue = newOptionValue.id;
@@ -110,7 +110,7 @@ const MasterDataFilterComboBox: FC<MasterDataFilterComboBoxProps> = (props) => {
                     {dropdownOptionsSorted &&
                         dropdownOptionsSorted.map((mdItm) => (
                             <option
-                                key={mdItm.value}
+                                key={String(mdItm.value)}
                                 value={JSON.stringify({
                                     type: MasterDataFilterOptionType.SomeValue
                                         .type,

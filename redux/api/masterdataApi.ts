@@ -200,7 +200,7 @@ export const masterdataApi = createApi({
             },
         }),
         //////////////////////////////////////////////////////
-        getOneMdRecord: builder.query<any, IGetOneMdRecordParameters>({
+        getOneMdRecord: builder.query<Record<string, unknown>, IGetOneMdRecordParameters>({
             query({ tableName, id }) {
                 return {
                     url: `/masterdata/${tableName}/${id}`,
@@ -222,7 +222,7 @@ export const masterdataApi = createApi({
             },
         }),
         //////////////////////////////////////////////////////
-        addMasterDataRecord: builder.mutation<any, IAdddMasterDataParameters>({
+        addMasterDataRecord: builder.mutation<{ entry: Record<string, unknown> }, IAdddMasterDataParameters>({
             query({ tableName, mdItem }) {
                 return {
                     url: `/masterdata/${tableName}`,

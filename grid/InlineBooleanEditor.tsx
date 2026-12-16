@@ -1,6 +1,6 @@
 //InlineBooleanEditor.tsx
 
-import React, { useState, useEffect, type FC } from "react";
+import React, { useState, type FC } from "react";
 import { Form } from "react-bootstrap";
 
 type InlineBooleanEditorProps = {
@@ -18,9 +18,12 @@ const InlineBooleanEditor: FC<InlineBooleanEditorProps> = ({
         value ?? false
     );
 
-    useEffect(() => {
+    //გარედან მოწოდებული მნიშვნელობა შეიცვალა: სარედაქტირებელი მნიშვნელობა მას მივუსადაგოთ
+    const [prevValue, setPrevValue] = useState(value);
+    if (value !== prevValue) {
+        setPrevValue(value);
         setEditValue(value ?? false);
-    }, [value]);
+    }
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "Enter") {

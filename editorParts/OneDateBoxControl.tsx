@@ -3,7 +3,7 @@
 import { Form, Row, Col } from "react-bootstrap";
 import moment from "moment";
 import type { FC } from "react";
-import type { fnChangeField, fnGetError } from "../hooks/useForman";
+import type { fnGetError } from "../hooks/useForman";
 import { ToTimeMoment } from "../modules/GetDisplayValue";
 
 type OneDateBoxControlProps = {
@@ -13,7 +13,7 @@ type OneDateBoxControlProps = {
     showDate: boolean;
     showTime: boolean;
     getError: fnGetError;
-    onChangeValue: fnChangeField;
+    onChangeValue: (fieldPath: string, value: string) => void;
 };
 
 const OneDateBoxControl: FC<OneDateBoxControlProps> = (props) => {
@@ -57,7 +57,7 @@ const OneDateBoxControl: FC<OneDateBoxControlProps> = (props) => {
                     type={inputType}
                     value={showValue}
                     onChange={handleChange}
-                    className={!!error ? "is-invalid" : undefined}
+                    className={error ? "is-invalid" : undefined}
                 />
                 <Form.Control.Feedback type="invalid">
                     {error}

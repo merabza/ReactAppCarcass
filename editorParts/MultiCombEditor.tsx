@@ -9,13 +9,13 @@ import OneSwitchWithStrongLabel from "./OneSwitchWithStrongLabel";
 
 export type fnTrashButtonClick = (index: number) => void;
 export type fnPlusButtonClick = () => void;
-export type fnChangeComboValue = (fieldPath: string, index: number, value: any) => void;
+export type fnChangeComboValue = (fieldPath: string, index: number, value: number) => void;
 
 type MultiCombEditorProps = {
     controlGroupId: string;
     label: string;
     IntValueList: number[];
-    dataMember?: Array<any>;
+    dataMember?: unknown[];
     firstItem?: { id: number; name: string } | undefined;
     valueMember: string;
     displayMember: string;

@@ -2,14 +2,14 @@
 
 import React, { type FC } from "react";
 import { Form } from "react-bootstrap";
-import type { fnChangeField, fnGetError } from "../hooks/useForman";
+import type { fnGetError } from "../hooks/useForman";
 
 type RegTextControlProps = {
     controlId: string;
     label: string;
     value?: string | null;
     getError: fnGetError;
-    onChangeValue: fnChangeField;
+    onChangeValue: (fieldPath: string, value: string) => void;
 };
 
 const RegTextControl: FC<RegTextControlProps> = (props) => {

@@ -2,14 +2,14 @@
 
 import type { FC } from "react";
 import { Form, Row, Col } from "react-bootstrap";
-import type { fnChangeField, fnGetError } from "../hooks/useForman";
+import type { fnGetError } from "../hooks/useForman";
 
 type OneNumberControlProps = {
     controlId: string;
     label: string;
     value: number;
     getError: fnGetError;
-    onChangeValue: fnChangeField;
+    onChangeValue: (fieldPath: string, value: string) => void;
     minv?: number;
     stepv?: number;
 };
@@ -44,7 +44,7 @@ const OneNumberControl: FC<OneNumberControlProps> = (props) => {
                     value={value}
                     onChange={handleChange}
                     autoComplete="off"
-                    className={!!error ? "is-invalid" : undefined}
+                    className={error ? "is-invalid" : undefined}
                 />
                 <Form.Control.Feedback type="invalid">
                     {error}

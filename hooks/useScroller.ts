@@ -1,12 +1,12 @@
 //useScroller.ts
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import equal from "fast-deep-equal";
 
 export function useScroller<T>(
     scrollTo: T
 ): [T | null, (node: HTMLElement | HTMLLIElement | null) => void] {
-    const [curscrollTo, setCurscrollTo] = useState<T | null>(null);
+    const [curscrollTo, setCurscrollTo] = useState<T | null>(scrollTo);
 
     const backLigth = useCallback(
         (node: HTMLElement | HTMLLIElement | null) => {
@@ -17,10 +17,8 @@ export function useScroller<T>(
         []
     );
 
-    useEffect(() => {
-        if (equal(curscrollTo, scrollTo)) return;
-        setCurscrollTo(scrollTo);
-    }, [scrollTo, curscrollTo]);
+    //scrollTo შინაარსით შეიცვალა: დავიმახსოვროთ ახალი (შინაარსით იგივე ობიექტზე ძველი რჩება, რომ მომხმარებლებს ზედმეტად არ გადაეხატოთ)
+    if (!equal(curscrollTo, scrollTo)) setCurscrollTo(scrollTo);
 
     return [curscrollTo, backLigth];
 }

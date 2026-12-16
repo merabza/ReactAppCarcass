@@ -15,7 +15,7 @@ type GridTableHeaderProps = {
     columns: IGridColumn[];
     sortFieldNames: ISortField[];
     toggleSortForColumn: (fieldName: string, shiftKeyIsUsed: boolean) => void;
-    changeFilterField: (fieldName: string, value: any) => void;
+    changeFilterField: (fieldName: string, value: unknown) => void;
 };
 
 const GridTableHeader: FC<GridTableHeaderProps> = (props) => {

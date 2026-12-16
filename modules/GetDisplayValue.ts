@@ -1,6 +1,6 @@
 //GetDisplayValue.ts
 
-import moment from "moment";
+import moment, { type MomentInput } from "moment";
 import type { IMasterDataState } from "../redux/slices/masterdataSlice";
 import type {
     Cell,
@@ -13,7 +13,7 @@ import type { ILookup } from "../redux/types/masterdataTypes";
 
 export function GetDisplayValue(
     masterData: IMasterDataState,
-    mdItem: any,
+    mdItem: object,
     col: Cell
 ) {
     // console.log("GetDisplayValue mdItem=", mdItem);
@@ -21,7 +21,7 @@ export function GetDisplayValue(
     // console.log("GetDisplayValue mdItem=", mdItem);
     // console.log("GetDisplayValue col.typeName=", col.typeName);
 
-    const value = mdItem[col.fieldName];
+    const value = (mdItem as Record<string, unknown>)[col.fieldName];
 
     if (!col) return value;
 
@@ -34,12 +34,12 @@ export function GetDisplayValue(
         const dateCol = col as DateCell;
         if (!dateCol.showDate && !dateCol.showTime) return value;
 
-        if (!dateCol.showDate) return ToTimeMoment(value).format("HH:mm");
+        if (!dateCol.showDate) return ToTimeMoment(value as MomentInput).format("HH:mm");
 
         const strFormat = `${dateCol.showDate ? "DD-MMM-YYYY" : ""} ${
             dateCol.showTime ? "HH:mm:ss" : ""
         }`;
-        return moment(value).format(strFormat);
+        return moment(value as MomentInput).format(strFormat);
     }
 
     if (col.typeName === "MdLookup") {
@@ -60,7 +60,7 @@ export function GetDisplayValue(
             const lookupTable = masterData.mdLookupRepo[dtTable];
             // console.log("GetDisplayValue MdLookupCell value=", value);
             // console.log("GetDisplayValue MdLookupCell lookupTable=", lookupTable);
-            return GetDisplayValueForMdLookup(lookupTable, value);
+            return GetDisplayValueForMdLookup(lookupTable, value as number);
         }
     }
 
@@ -68,10 +68,10 @@ export function GetDisplayValue(
         const lookupCol = col as RsLookupCell;
         if (!!lookupCol.rowSource && value !== null && value !== undefined) {
             // console.log("GetDisplayValue col.rowSource=", lookupCol.rowSource);
-            var rsarr = lookupCol.rowSource.split(";");
+            const rsarr = lookupCol.rowSource.split(";");
             // console.log("GetDisplayValue rsarr=", rsarr);
             // console.log("GetDisplayValue value=", value);
-            var ind = rsarr.indexOf(value.toString()) + 1;
+            const ind = rsarr.indexOf(value.toString()) + 1;
             if (ind > 0 && ind < rsarr.length && !!rsarr[ind])
                 return rsarr[ind];
         }
@@ -97,7 +97,7 @@ export function GetDisplayValue(
 
             return GetDisplayValueForLookup(
                 dataTable,
-                value,
+                value as number,
                 lookupCol.valueMember,
                 lookupCol.displayMember
             );
@@ -117,17 +117,17 @@ export function ToTimeMoment(value: moment.MomentInput): moment.Moment {
 }
 
 export function GetDisplayValueForLookup(
-    dataTable: any[] | undefined,
+    dataTable: unknown[] | undefined,
     value: number,
     valueMember: string | null,
     displayMember: string | null
 ) {
     if (!!valueMember && !!displayMember && !!dataTable) {
-        const fval = dataTable.find(
+        const fval = (dataTable as Record<string, unknown>[]).find(
             (mdItm) => valueMember !== null && mdItm[valueMember] === value
         );
         if (displayMember && !!fval && !!fval[displayMember])
-            return fval[displayMember];
+            return fval[displayMember] as string | number;
     }
 
     return value;

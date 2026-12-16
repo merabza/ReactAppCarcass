@@ -1,6 +1,6 @@
 //InlineTextEditor.tsx
 
-import React, { useState, useEffect, type FC } from "react";
+import React, { useState, type FC } from "react";
 import { Form } from "react-bootstrap";
 
 type InlineTextEditorProps = {
@@ -18,9 +18,12 @@ const InlineTextEditor: FC<InlineTextEditorProps> = ({
 }) => {
     const [editValue, setEditValue] = useState<string>(value ?? "");
 
-    useEffect(() => {
+    //გარედან მოწოდებული მნიშვნელობა შეიცვალა: სარედაქტირებელი მნიშვნელობა მას მივუსადაგოთ
+    const [prevValue, setPrevValue] = useState(value);
+    if (value !== prevValue) {
+        setPrevValue(value);
         setEditValue(value ?? "");
-    }, [value]);
+    }
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "Enter") {

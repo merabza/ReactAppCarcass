@@ -81,9 +81,12 @@ const LocalConfirmEmailPage: FC = () => {
         }
     }, [isLinkFlow, linkData, user, pendingLogin, navigate]);
 
-    useEffect(() => {
+    //კოდი ხელახლა გაიგზავნა: ვაჩვენოთ შეტყობინება (მომხმარებლის შემდეგი მოქმედება მას მალავს)
+    const [prevResent, setPrevResent] = useState(resent);
+    if (resent !== prevResent) {
+        setPrevResent(resent);
         if (resent) setResentMessageShown(true);
-    }, [resent]);
+    }
 
     type ConfirmEmailData = yup.InferType<typeof confirmEmailSchema>;
 

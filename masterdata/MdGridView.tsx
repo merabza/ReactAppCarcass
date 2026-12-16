@@ -98,9 +98,7 @@ const MdGridView: FC<MdGridViewProps> = (props) => {
     //   masterData.mdLookupRepo[tableName]
     // );
 
-    let curMasterDataTable: any[] = [];
-    let countedRowData: IRowsData | undefined = undefined;
-    countedRowData = CountRowDataDisplayValues(
+    const countedRowData: IRowsData | undefined = CountRowDataDisplayValues(
         tableRowData[tableName],
         gridRules,
         masterData
@@ -180,18 +178,6 @@ const MdGridView: FC<MdGridViewProps> = (props) => {
                         sortByFields,
                     },
                 });
-
-                let RealOffset = offset;
-                if (RealOffset >= curMasterDataTable.length)
-                    RealOffset =
-                        Math.floor(
-                            (curMasterDataTable.length - rowsCount) / rowsCount
-                        ) * rowsCount;
-
-                if (RealOffset < 0) RealOffset = 0;
-                let endElementNom = RealOffset + rowsCount;
-                if (endElementNom > curMasterDataTable.length)
-                    endElementNom = curMasterDataTable.length;
             }}
         ></GridView>
     );

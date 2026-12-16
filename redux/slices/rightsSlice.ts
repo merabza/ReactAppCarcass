@@ -71,7 +71,7 @@ export const rightsSlice = createSlice({
                 state.drChildrenRepo[action.payload.rViewId][
                     action.payload.dtTable
                 ] = action.payload.data;
-            } catch (error) {
+            } catch {
                 // console.log("userRightsApi login catched error");
                 // console.log("rightsSlice setChildren error=", error);
             }
@@ -96,7 +96,7 @@ export const rightsSlice = createSlice({
                 state.drChecksRepo[action.payload.rViewId][
                     action.payload.dtTable
                 ][action.payload.key] = action.payload.data;
-            } catch (error) {
+            } catch {
                 // console.log("userRightsApi login catched error");
                 // console.log("rightsSlice setChecks error=", error);
             }

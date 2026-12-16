@@ -4,9 +4,19 @@ import { useState, type FC } from "react";
 import GridView from "./GridView";
 import type { IGridColumn, IRowsData, IDropdownOption } from "./GridViewTypes";
 
+type SampleRow = {
+    id: number;
+    name: string;
+    age: number;
+    isActive: boolean;
+    joinDate: string;
+    department: string;
+    status: string;
+};
+
 // Example usage of GridView with inline editing
 const GridViewInlineEditExample: FC = () => {
-    const [sampleData, setSampleData] = useState<IRowsData>({
+    const [sampleData, setSampleData] = useState<IRowsData<SampleRow>>({
         allRowsCount: 3,
         offset: 0,
         rows: [
@@ -128,7 +138,7 @@ const GridViewInlineEditExample: FC = () => {
         },
     ];
 
-    const handleInlineEdit = async (row: any, fieldName: string, newValue: any): Promise<boolean> => {
+    const handleInlineEdit = async (row: SampleRow, fieldName: string, newValue: unknown): Promise<boolean> => {
         try {
             // Simulate API call
             console.log(`Saving: ${fieldName} = ${newValue} for row ${row.id}`);
@@ -153,11 +163,11 @@ const GridViewInlineEditExample: FC = () => {
         }
     };
 
-    const handleInlineEditStart = (row: any) => {
+    const handleInlineEditStart = (row: SampleRow) => {
         console.log('Started editing row:', row.id);
     };
 
-    const handleInlineEditCancel = (row: any) => {
+    const handleInlineEditCancel = (row: SampleRow) => {
         console.log('Cancelled editing row:', row.id);
     };
 

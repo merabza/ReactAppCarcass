@@ -5,10 +5,13 @@ import { Form } from "react-bootstrap";
 import { NzInt } from "../common/myFunctions";
 import type { fnGetError } from "../hooks/useForman";
 
+//სიის ელემენტი: მნიშვნელობა და ტექსტები valueMember, displayMember და secondDisplayMember ველებიდან
+type ComboItem = Record<string, string | number | null | undefined>;
+
 type BsComboBoxProps = {
     controlId?: string;
     name: string;
-    dataMember?: Array<any>;
+    dataMember?: unknown[];
     valueMember: string;
     displayMember: string;
     secondDisplayMember?: string;
@@ -48,10 +51,10 @@ const BsComboBox: FC<BsComboBoxProps> = (props) => {
     const needSort =
         sortByDisplayMember === undefined ? true : sortByDisplayMember;
 
-    let dataArray = null;
+    let dataArray: ComboItem[] | null = null;
     if (dataMember && Array.isArray(dataMember)) {
         //მოწოდებულია მასივი და მასტერდატაში ნახვა საჭირო აღარ არის.
-        dataArray = dataMember;
+        dataArray = dataMember as ComboItem[];
     }
 
     // console.log("BsComboBox needSort=", needSort);
@@ -59,8 +62,8 @@ const BsComboBox: FC<BsComboBoxProps> = (props) => {
         dataArray = dataArray
             .slice()
             .sort((a, b) =>
-                (!!a[displayMember] ? a[displayMember] : "").localeCompare(
-                    !!b[displayMember] ? b[displayMember] : ""
+                (a[displayMember] ? String(a[displayMember]) : "").localeCompare(
+                    b[displayMember] ? String(b[displayMember]) : ""
                 )
             );
 
@@ -74,7 +77,7 @@ const BsComboBox: FC<BsComboBoxProps> = (props) => {
             value={
                 value || value === 0 ? value.toString() : defValue.toString()
             }
-            className={!!bsError ? "is-invalid" : undefined}
+            className={bsError ? "is-invalid" : undefined}
             onChange={(e) => {
                 e.preventDefault();
                 const newValue = NzInt(e.target.value, defValue);
@@ -99,7 +102,7 @@ const BsComboBox: FC<BsComboBoxProps> = (props) => {
                     return (
                         <option
                             key={mdItm[valueMember]}
-                            value={mdItm[valueMember]}
+                            value={mdItm[valueMember] ?? undefined}
                         >
                             {mdItm[displayMember]}
                             {secondDisplayMember &&

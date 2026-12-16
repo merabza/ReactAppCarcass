@@ -1,6 +1,6 @@
 //GridView.tsx
 
-import { useState, useEffect, type FC } from "react";
+import { useState, useEffect } from "react";
 import { Table, Row, Col } from "react-bootstrap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link } from "react-router-dom";
@@ -17,10 +17,11 @@ import GridPagenation from "./GridPagenation";
 import GridTableBody from "./GridTableBody";
 import GridTableHeader from "./GridTableHeader";
 
-type GridViewProps = {
+//TRow - სტრიქონის ტიპი rowsData-დან; სტრიქონის მიმღები ფუნქციები სტრიქონს ამ ტიპით იღებენ
+type GridViewProps<TRow extends object> = {
     gridHeader?: string;
     columns: IGridColumn[];
-    rowsData: IRowsData | undefined;
+    rowsData: IRowsData<TRow> | undefined;
     showCountColumn: boolean;
     loading: boolean;
     curscrollTo?: IGridScrollTo;
@@ -31,20 +32,20 @@ type GridViewProps = {
         sortByFields: ISortField[],
         filterByFields: IFilterField[]
     ) => void;
-    onRowClick?: (row: any, index: number) => void;
-    onRowActivated?: (row: any) => void;
+    onRowClick?(row: TRow, index: number): void;
+    onRowActivated?(row: TRow): void;
     readOnly?: boolean;
     allowCreate?: boolean;
     allowUpdate?: boolean;
     allowDelete?: boolean;
     editorLink?: string;
     allowInlineEdit?: boolean;
-    onInlineEdit?: (row: any, fieldName: string, newValue: any) => Promise<boolean>;
-    onInlineEditStart?: (row: any) => void;
-    onInlineEditCancel?: (row: any) => void;
+    onInlineEdit?(row: TRow, fieldName: string, newValue: unknown): Promise<boolean>;
+    onInlineEditStart?(row: TRow): void;
+    onInlineEditCancel?(row: TRow): void;
 };
 
-const GridView: FC<GridViewProps> = (props) => {
+const GridView = <TRow extends object>(props: GridViewProps<TRow>) => {
     const {
         gridHeader,
         columns,
@@ -110,7 +111,7 @@ const GridView: FC<GridViewProps> = (props) => {
         }
     }
 
-    function changeFilterField(fieldName: string, value: any) {
+    function changeFilterField(fieldName: string, value: unknown) {
         //console.log("---- GridView changeFilterField {fieldName}=", {fieldName});
 
         const newFilterFields = curFilterFields.filter((f) => f.fieldName !== fieldName);

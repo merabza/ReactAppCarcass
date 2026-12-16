@@ -76,7 +76,7 @@ export const userSlice = createSlice({
             state.userValidationChecked = true;
         },
         setUser: (state, action: PayloadAction<IAppUser | null>) => {
-            var usr = action.payload;
+            const usr = action.payload;
             state.user = action.payload;
             state.userValidationChecked = true;
             if (usr && usr.token) {

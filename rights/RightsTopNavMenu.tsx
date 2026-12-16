@@ -1,6 +1,6 @@
 //RightsTopNavMenu.tsx
 
-import { useState, useEffect, type FC } from "react";
+import { useState, type FC } from "react";
 import {
     Nav,
     Form,
@@ -55,7 +55,8 @@ const RightsTopNavMenu: FC = () => {
     // } = props;
     const [showRefreshConfirmMessage, setShowRefreshConfirmMessage] =
         useState(false);
-    const [disableButtons, setDisableButtons] = useState(false);
+    //"განახლება" დაჭერილია; ღილაკები ჩართულ-გამორთვის ალმების შემდეგ ცვლილებამდე გამორთული რჩება
+    const [refreshClicked, setRefreshClicked] = useState(false);
 
     const [drWorkingOnSave, SaveDtaRightChanges] = useSaveDataRightChanges();
 
@@ -71,16 +72,17 @@ const RightsTopNavMenu: FC = () => {
 
     const [, , , , , , loadChildsTreeDataAndChecks] = useRightsForman();
 
-    useEffect(() => {
-        setDisableButtons(
-            drWorkingOnSave || drWorkingOnRefresh || drWorkingOnOptimisation
-        );
-    }, [
-        drWorkingOnSave,
-        drWorkingOnRefresh,
-        drWorkingOnOptimisation,
-        drLinear,
-    ]);
+    const busyKey = `${drWorkingOnSave}|${drWorkingOnRefresh}|${drWorkingOnOptimisation}|${drLinear}`;
+    const [prevBusyKey, setPrevBusyKey] = useState(busyKey);
+    if (busyKey !== prevBusyKey) {
+        setPrevBusyKey(busyKey);
+        setRefreshClicked(false);
+    }
+    const disableButtons =
+        refreshClicked ||
+        drWorkingOnSave ||
+        drWorkingOnRefresh ||
+        drWorkingOnOptimisation;
 
     function RightsViewKindFromString(
         rViewKey: string | undefined
@@ -93,7 +95,7 @@ const RightsTopNavMenu: FC = () => {
 
     function doRefresh() {
         //ToDo ეს ნაწილი გასაცოცხლებელია
-        setDisableButtons(true);
+        setRefreshClicked(true);
 
         //გასაკეთებალია ისე, რომ FrmRights ფორმას ვაიძულოთ ჩატვირთვა
         //და აქედან არ გამოვიძახოთ ეს ჩატვირთვა

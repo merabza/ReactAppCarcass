@@ -9,12 +9,20 @@ export interface IFilterSortObject {
     tableName: string;
 }
 
+//ბადის სტრიქონი ველის სახელით წასაკითხად
+export type GridRow = Record<string, unknown>;
+
+//სტრიქონის ველის მნიშვნელობა სახელით
+export function gridCell(row: object, fieldName: string): unknown {
+    return (row as GridRow)[fieldName];
+}
+
 export interface IInlineEditData {
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export interface IDropdownOption {
-    value: any;
+    value: string | number | boolean;
     label: string;
     disabled?: boolean;
 }
@@ -62,8 +70,9 @@ export interface IFilterField {
     value: string;
 }
 
-export interface IRowsData {
+//TRow - სტრიქონის ტიპი; ბადის ფუნქციები სტრიქონს ამ ტიპით იღებენ
+export interface IRowsData<TRow extends object = GridRow> {
     allRowsCount: number;
     offset: number;
-    rows: any[];
+    rows: TRow[];
 }

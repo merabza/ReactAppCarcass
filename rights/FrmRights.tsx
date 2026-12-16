@@ -1,6 +1,6 @@
 //FrmRights.tsx
 
-import { useEffect, useState, useCallback, type FC } from "react";
+import { useEffect, useCallback, useRef, type FC } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Col, Row } from "react-bootstrap";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -17,14 +17,6 @@ import AlertMessages from "../common/AlertMessages";
 import FrmRightsChildren from "./FrmRightsChildren";
 
 const FrmRights: FC = () => {
-    const [curRView, setCurRView] = useState<string | null>(null);
-    const [curRViewId, setCurRViewId] = useState<RightsViewKind | null>(null);
-    const [curChildViewKey, setCurChildViewKey] = useState<string | null>(null);
-    const [curChildChecksKey, setCurChildChecksKey] = useState<string | null>(null);
-    const [curParentDtTable, setCurParentDtTable] = useState<string | null | undefined>(null);
-    const [curKey, setCurKey] = useState<string | null | undefined>(null);
-    const [wasSaving, setWasSaving] = useState(false);
-
     const { rView, dtTable, key } = useParams<string>();
     const menLinkKey = useLocation().pathname.split("/")[1];
     const dispatch = useAppDispatch();
@@ -55,86 +47,67 @@ const FrmRights: FC = () => {
         return flatMenu.some((f) => f.menLinkKey === menLinkKey);
     }, [flatMenu, menLinkKey]);
 
+    //მისამართის პარამეტრები მოქმედებს მხოლოდ მაშინ, როცა გვერდი მენიუში არის
+    const pageIsValid = isValidPage();
+    const rViewKey = rView ? rView : RightsViewKindName[RightsViewKind.normalView];
+    const rViewId =
+        RightsViewKindName[RightsViewKind.reverseView] === rViewKey
+            ? RightsViewKind.reverseView
+            : RightsViewKind.normalView;
+    const curRView = pageIsValid ? rViewKey : null;
+    const curRViewId = pageIsValid ? rViewId : null;
+    const curParentDtTable = pageIsValid ? dtTable : null;
+    const curKey = pageIsValid ? key : null;
+
+    //რომელი გასაღებებისთვის ჩაიტვირთა უკვე უფლებები და მიმდინარეობდა თუ არა შენახვა
+    const loadedKeysRef = useRef<{
+        rView: string | null;
+        childViewKey: string | null;
+        childChecksKey: string | null;
+        key: string | null | undefined;
+        wasSaving: boolean;
+    }>({ rView: null, childViewKey: null, childChecksKey: null, key: null, wasSaving: false });
+
     useEffect(() => {
-        if (!isValidPage()) {
-            // console.log("FrmRights useEffect page is not Valid");
-            return;
-        }
+        if (!isValidPage()) return;
 
-        const rViewKey = rView ? rView : RightsViewKindName[RightsViewKind.normalView];
-
-        let rViewId = RightsViewKind.normalView;
-
-        if (RightsViewKindName[RightsViewKind.reverseView] === rViewKey)
-            rViewId = RightsViewKind.reverseView;
-
-        // console.log("FrmRights useEffect rViewKey=", rViewKey);
-        // console.log("FrmRights useEffect rViewId=", rViewId);
-
+        const loaded = loadedKeysRef.current;
         const childViewKey = rViewKey + (dtTable ? dtTable : "");
         const childChecksKey = childViewKey + (key ? key : "");
 
         let sameKeiesChanged = false;
-        if (curRView !== rViewKey) {
-            setCurRView(rViewKey);
-            setCurRViewId(rViewId);
+        if (loaded.rView !== rViewKey) {
+            loaded.rView = rViewKey;
             sameKeiesChanged = true;
         }
-        if (curChildViewKey !== childViewKey) {
-            setCurChildViewKey(childViewKey);
+        if (loaded.childViewKey !== childViewKey) {
+            loaded.childViewKey = childViewKey;
             sameKeiesChanged = true;
         }
 
         let afterSave = false;
-        if (wasSaving !== drWorkingOnSave) {
-            setWasSaving(drWorkingOnSave);
+        if (loaded.wasSaving !== drWorkingOnSave) {
+            loaded.wasSaving = drWorkingOnSave;
             if (!drWorkingOnSave) {
                 sameKeiesChanged = true;
                 afterSave = true;
             }
         }
 
-        if (curChildChecksKey !== childChecksKey || afterSave) {
-            setCurChildChecksKey(childChecksKey);
+        if (loaded.childChecksKey !== childChecksKey || afterSave) {
+            loaded.childChecksKey = childChecksKey;
             sameKeiesChanged = true;
         }
 
-        if (curParentDtTable !== dtTable) {
-            setCurParentDtTable(dtTable);
-        }
-
-        if (curKey !== key) {
-            setCurKey(key);
+        if (loaded.key !== key) {
+            loaded.key = key;
             dispatch(setSelectedChildKey(null));
             dispatch(setSelectedChildDataType(null));
         }
 
-        // console.log("FrmRights useEffect sameKeiesChanged=", sameKeiesChanged);
-        // console.log("FrmRights useEffect curRViewId=", curRViewId);
-        // console.log("FrmRights useEffect curParentDtTable=", curParentDtTable);
-        // console.log("FrmRights useEffect drChildrenRepo=", drChildrenRepo);
-        // console.log("FrmRights useEffect drChildrenRepo=", drChecksRepo);
-        // console.log("FrmRights useEffect !!drChildrenRepo=", !!drChecksRepo);
-
         if (sameKeiesChanged) {
-            // console.log(
-            //   "FrmRights useEffect loadChildsTreeDataAndChecks parames=",
-            //   rViewId,
-            //   dtTable,
-            //   key
-            // );
             loadChildsTreeDataAndChecks(rViewId, dtTable, key, false);
-        } else if (
-            (curRViewId || curRViewId === 0) &&
-            curParentDtTable &&
-            (!drChecksRepo[curRViewId] || !drChecksRepo[curRViewId][curParentDtTable])
-        ) {
-            // console.log(
-            //   "FrmRights useEffect loadChildsTreeDataAndChecks 2 parames=",
-            //   rViewId,
-            //   dtTable,
-            //   key
-            // );
+        } else if (dtTable && (!drChecksRepo[rViewId] || !drChecksRepo[rViewId][dtTable])) {
             loadChildsTreeDataAndChecks(rViewId, dtTable, key, false);
         }
     }, [
@@ -143,14 +116,7 @@ const FrmRights: FC = () => {
         rView,
         dtTable,
         key,
-        curChildChecksKey,
-        curChildViewKey,
-        curKey,
-        curParentDtTable,
-        curRView,
         drWorkingOnSave,
-        wasSaving,
-        curRViewId,
         drChecksRepo,
         drChildrenRepo,
     ]);
